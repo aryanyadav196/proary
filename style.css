@@ -1334,3 +1334,372 @@ input:focus-visible {
         color: #2858e8;
     }
 }
+
+
+/* ==========================================
+   PROARY — FINAL UI ENHANCEMENT
+   CSS ONLY — DO NOT MODIFY FUNCTIONALITY
+   ========================================== */
+
+@media screen {
+
+/* Main background refinement */
+body {
+    background:
+        radial-gradient(
+            circle at 8% 15%,
+            rgba(64, 117, 245, 0.055),
+            transparent 25%
+        ),
+        radial-gradient(
+            circle at 92% 75%,
+            rgba(87, 139, 255, 0.045),
+            transparent 25%
+        ),
+        linear-gradient(135deg, #f3f6ff, #ffffff 65%);
+}
+
+/* Header refinement */
+.topbar {
+    position: relative;
+    border-bottom: 1px solid #e1e8f8;
+    box-shadow: 0 3px 18px rgba(30, 60, 120, 0.045);
+}
+
+/* Main content */
+.main-container {
+    position: relative;
+}
+
+/* Welcome section */
+.welcome-section {
+    position: relative;
+}
+
+.eyebrow {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 6px;
+    background: #eaf0ff;
+    margin-bottom: 10px;
+}
+
+.welcome-section h1 {
+    letter-spacing: -1.4px;
+}
+
+/* New List button */
+.welcome-section > .primary-btn {
+    padding: 12px 19px;
+    border-radius: 11px;
+    box-shadow: 0 5px 14px rgba(40, 88, 232, 0.20);
+}
+
+.welcome-section > .primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(40, 88, 232, 0.25);
+}
+
+/* Search bar */
+.search-container {
+    border: 1px solid #dfe7fa;
+    border-radius: 12px;
+    box-shadow:
+        0 3px 12px rgba(35, 65, 130, 0.035),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+.search-container:focus-within {
+    border-color: #91adf5;
+    box-shadow: 0 0 0 4px rgba(40, 88, 232, 0.075);
+}
+
+/* Section heading */
+.section-heading {
+    margin-bottom: 17px;
+}
+
+.section-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-heading h2::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 23px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #4d8aff, #2454df);
+}
+
+.section-heading span {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #edf2ff;
+    color: #4c6398;
+}
+
+/* Empty state — important visual improvement */
+.empty-state {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    min-height: 340px;
+    padding: 55px 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(91, 139, 255, 0.11),
+            transparent 22%
+        ),
+        radial-gradient(
+            circle at 0% 100%,
+            rgba(91, 139, 255, 0.09),
+            transparent 23%
+        ),
+        linear-gradient(145deg, #ffffff, #fbfcff);
+
+    border: 1px solid #dce6fc;
+    border-radius: 18px;
+
+    box-shadow:
+        0 5px 20px rgba(35, 65, 130, 0.045),
+        inset 0 1px 0 #ffffff;
+}
+
+/* Decorative corner details */
+.empty-state::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 150px;
+    height: 150px;
+
+    top: -85px;
+    right: -65px;
+
+    border-radius: 50%;
+    background: rgba(91, 139, 255, 0.10);
+    border: 1px solid rgba(91, 139, 255, 0.12);
+}
+
+.empty-state::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+
+    width: 130px;
+    height: 130px;
+
+    bottom: -85px;
+    left: -60px;
+
+    border-radius: 50%;
+    background: rgba(91, 139, 255, 0.09);
+    border: 1px solid rgba(91, 139, 255, 0.12);
+}
+
+/* Empty icon */
+.empty-state .empty-icon {
+    width: 76px;
+    height: 76px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 22px;
+    background: linear-gradient(145deg, #edf3ff, #e2ebff);
+
+    color: #3975eb;
+    font-size: 38px;
+
+    margin-bottom: 17px;
+
+    box-shadow: 0 7px 20px rgba(40, 88, 232, 0.09);
+}
+
+/* Empty state text */
+.empty-state h3 {
+    font-size: 19px;
+    letter-spacing: -0.4px;
+    margin-bottom: 9px;
+}
+
+.empty-state p {
+    color: #73809b;
+    line-height: 1.6;
+}
+
+/* Create button */
+.empty-state .primary-btn {
+    padding: 12px 20px;
+    border-radius: 11px;
+
+    box-shadow: 0 5px 15px rgba(40, 88, 232, 0.20);
+}
+
+.empty-state .primary-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* List cards */
+.list-card {
+    border-radius: 15px;
+    border: 1px solid #e1e8f7;
+    box-shadow: 0 4px 14px rgba(35, 65, 130, 0.04);
+}
+
+.list-card:hover {
+    border-color: #a9c0fa;
+    box-shadow: 0 10px 25px rgba(35, 65, 130, 0.09);
+}
+
+/* Workspace */
+.workspace {
+    border-radius: 16px;
+    border-color: #e0e8f7;
+    box-shadow: 0 5px 20px rgba(35, 65, 130, 0.045);
+}
+
+/* Table */
+.table-wrapper {
+    border-radius: 11px;
+    border-color: #dfe7f5;
+    overflow-x: auto;
+}
+
+th {
+    background: #eff4ff;
+}
+
+tbody tr:hover {
+    background: #f7f9ff;
+}
+
+/* Footer */
+.footer {
+    background: rgba(255,255,255,0.94);
+    border-top: 1px solid #e2e9f7;
+}
+
+/* Mobile refinement */
+@media (max-width: 700px) {
+
+    .main-container {
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+
+    .empty-state {
+        min-height: 290px;
+        padding: 38px 17px;
+        border-radius: 15px;
+    }
+
+    .empty-state .empty-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 32px;
+        border-radius: 18px;
+    }
+
+    .empty-state h3 {
+        font-size: 17px;
+    }
+
+    .empty-state p {
+        max-width: 260px;
+    }
+
+    .section-heading {
+        gap: 10px;
+    }
+
+    .section-heading span {
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 380px) {
+    .empty-state {
+        min-height: 260px;
+        padding: 30px 12px;
+    }
+
+    .empty-state .primary-btn {
+        max-width: 100%;
+    }
+}
+
+/* new styles for the Proary UI enhancement */
+
+
+
+/* ===================================
+   PROARY - MINIMAL PREMIUM BACKGROUND
+   Background styling only
+   =================================== */
+
+@media screen {
+
+    body {
+        background-color: #f5f7fc;
+
+        background-image:
+            radial-gradient(
+                ellipse at 8% 12%,
+                rgba(75, 126, 245, 0.16),
+                transparent 35%
+            ),
+            radial-gradient(
+                ellipse at 92% 88%,
+                rgba(105, 155, 255, 0.13),
+                transparent 36%
+            ),
+            radial-gradient(
+                ellipse at 85% 5%,
+                rgba(220, 230, 255, 0.65),
+                transparent 30%
+            ),
+            linear-gradient(
+                135deg,
+                #f1f5ff 0%,
+                #ffffff 48%,
+                #f3f6ff 100%
+            );
+
+        background-attachment: fixed;
+    }
+
+    .app {
+        background: transparent;
+    }
+
+    .main-container {
+        background: transparent;
+    }
+
+    .topbar,
+    .footer {
+        background: rgba(255, 255, 255, 0.96);
+    }
+
+}
+
+/* Mobile compatibility */
+@media (max-width: 700px) {
+    body {
+        background-attachment: scroll;
+    }
+}
+}
