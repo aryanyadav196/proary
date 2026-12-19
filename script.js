@@ -905,6 +905,15 @@ function confirmAction(title, message, callback) {
 // Following pages: repeat the first column
 // and add up to 3 new columns.
 
+
+// ==========================================
+// PDF EXPORT - COLUMN GROUPS
+// ==========================================
+
+// First page: up to 4 columns.
+// Following pages: only new columns.
+// First column will NOT repeat.
+
 function createPdfColumnGroups(columns) {
     const groups = [];
 
@@ -912,22 +921,13 @@ function createPdfColumnGroups(columns) {
         return groups;
     }
 
-    const firstGroup = [];
-
-    for (let i = 0; i < Math.min(4, columns.length); i++) {
-        firstGroup.push(i);
-    }
-
-    groups.push(firstGroup);
-
-    let nextColumn = 4;
+    let nextColumn = 0;
 
     while (nextColumn < columns.length) {
-        const group = [0];
+        const group = [];
 
-        for (let i = 0; i < 3 && nextColumn < columns.length; i++) {
+        for (let i = 0; i < 4 && nextColumn < columns.length; i++) {
             group.push(nextColumn);
-
             nextColumn++;
         }
 
@@ -936,6 +936,7 @@ function createPdfColumnGroups(columns) {
 
     return groups;
 }
+
 
 // ==========================================
 // CREATE PRINT TABLE
