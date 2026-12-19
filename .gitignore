@@ -1,0 +1,29 @@
+# Windows system files
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS system files
+.DS_Store
+
+# Editor temporary files
+*.swp
+*.swo
+*.tmp
+
+# Log files
+*.log
+npm-debug.log*
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+
+# Dependencies (if added in future)
+node_modules/
+
+# Build and temporary folders
+dist/
+build/
+temp/

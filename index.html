@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>Proary - Your Lists. Your Way.</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
+
+    <!-- App Logo -->
+    <link rel="icon" type="image/png" href="./assets/proary-logo.png">
+    <link rel="apple-touch-icon" href="./assets/proary-logo.png">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- Header -->
+        <header class="topbar">
+            <a class="brand" href="#">
+                <div class="brand-icon">
+                    <span>✓</span>
+                </div>
+                <span>Proary</span>
+            </a>
+
+            <div class="save-status" id="saveStatus">
+                <span class="status-dot"></span>
+                <span id="saveText">All changes saved</span>
+            </div>
+        </header>
+
+        <!-- Main content -->
+        <main class="main-container">
+
+            <section class="welcome-section">
+                <div>
+                    <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
+                    <h1>My Lists</h1>
+                    <p class="subtitle">
+                        Keep your work and important information organized.
+                    </p>
+                </div>
+
+                <button class="primary-btn" id="createListBtn">
+                    <span>＋</span> New List
+                </button>
+            </section>
+
+            <!-- Search -->
+            <div class="search-container">
+                <span class="search-icon">⌕</span>
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search your lists..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <!-- Lists -->
+            <section class="lists-section">
+                <div class="section-heading">
+                    <h2>Your Lists</h2>
+                    <span id="listCount">0 lists</span>
+                </div>
+
+                <div id="listsContainer" class="lists-container">
+                </div>
+
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">☷</div>
+                    <h3>No lists yet</h3>
+                    <p>Create your first list to get started.</p>
+                    <button class="primary-btn" id="emptyCreateBtn">
+                        ＋ Create Your First List
+                    </button>
+                </div>
+            </section>
+
+            <!-- Selected list workspace -->
+            <section id="workspace" class="workspace hidden">
+
+                <div class="workspace-header">
+                    <div>
+                        <button id="backBtn" class="back-btn">
+                            ← All Lists
+                        </button>
+
+                        <h2 id="activeListName">My List</h2>
+                        <p id="activeListInfo">Manage your information</p>
+                    </div>
+
+                    <div class="workspace-actions">
+                        <button id="renameListBtn" class="secondary-btn">
+                            ✎ Rename
+                        </button>
+
+                        <button id="deleteListBtn" class="danger-btn">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-toolbar">
+                    <span id="rowCount">0 entries</span>
+
+                    <div class="toolbar-actions">
+
+                        <button id="exportPdfBtn" class="secondary-btn" type="button">
+                            ↓ Export PDF
+                        </button>
+
+                        <button id="addColumnBtn" class="secondary-btn">
+                            ＋ Column
+                        </button>
+
+                        <button id="addRowBtn" class="primary-btn">
+                            ＋ Add Row
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="dataTable">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="tableEmpty" class="table-empty hidden">
+                    <div class="empty-icon">▤</div>
+                    <h3>Your list is empty</h3>
+                    <p>Add a row to start entering your work.</p>
+                    <button id="firstRowBtn" class="primary-btn">
+                        ＋ Add First Row
+                    </button>
+                </div>
+
+                <p class="table-tip">
+                    Tip: Click any cell to enter or edit your information.
+                </p>
+
+            </section>
+
+        </main>
+
+        <footer class="footer">
+            <span>Proary</span>
+            <span>Your Lists. Your Way.</span>
+        </footer>
+
+    </div>
+
+    <!-- Create / Rename List Modal -->
+    <div id="listModal" class="modal hidden">
+        <div class="modal-backdrop" data-close-modal></div>
+
+        <div class="modal-card">
+            <button class="modal-close" data-close-modal>×</button>
+
+            <h2 id="modalTitle">Create New List</h2>
+            <p id="modalDescription">Give your list a name.</p>
+
+            <form id="listForm">
+                <label for="listNameInput">List Name</label>
+
+                <input
+                    id="listNameInput"
+                    type="text"
+                    maxlength="60"
+                    placeholder="Example: Office Work"
+                    required
+                >
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-btn" data-close-modal>
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="primary-btn" id="modalSubmitBtn">
+                        Create List
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Column Modal -->
+    <div id="columnModal" class="modal hidden">
+        <div class="modal-backdrop" data-close-column></div>
+
+        <div class="modal-card">
+            <button class="modal-close" data-close-column>×</button>
+
+            <h2 id="columnModalTitle">Add Column</h2>
+            <p>Enter a name for your custom column.</p>
+
+            <form id="columnForm">
+                <label for="columnNameInput">Column Name</label>
+
+                <input
+                    id="columnNameInput"
+                    type="text"
+                    maxlength="40"
+                    placeholder="Example: Due Date"
+                    required
+                >
+
+                <div class="modal-actions">
+                    <button type="button" class="secondary-btn" data-close-column>
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="primary-btn">
+                        Save Column
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal hidden">
+        <div class="modal-backdrop" data-close-confirm></div>
+
+        <div class="modal-card">
+            <h2 id="confirmTitle">Are you sure?</h2>
+            <p id="confirmMessage">This action cannot be undone.</p>
+
+            <div class="modal-actions">
+                <button class="secondary-btn" data-close-confirm>
+                    Cancel
+                </button>
+                <button class="danger-btn" id="confirmActionBtn">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application JavaScript -->
+    <script src="./script.js"></script>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker
+                    .register("./service-worker.js")
+                    .then(registration => {
+                        console.log(
+                            "Proary Service Worker registered:",
+                            registration.scope
+                        );
+                    })
+                    .catch(error => {
+                        console.error(
+                            "Service Worker registration failed:",
+                            error
+                        );
+                    });
+            });
+        }
+    </script>
+
+</body>
+</html>
