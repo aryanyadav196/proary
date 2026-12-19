@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "proary-cache-v2";
+const CACHE_NAME = "proary-cache-v3";
 
 const APP_FILES = [
     "./",
