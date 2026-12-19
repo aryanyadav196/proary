@@ -1,10 +1,11 @@
-
 const STORAGE_KEY = "proary_workspace_v1";
 
 const DB_NAME = "ProaryDatabase";
 const DB_VERSION = 1;
 const DB_STORE = "workspace";
 const DB_RECORD_KEY = "main";
+
+const PROARY_HISTORY_KEY = "__proaryNavigation";
 
 let appData = {
     lists: []
@@ -284,7 +285,6 @@ async function loadData() {
             console.log("Data loaded from IndexedDB.");
 
         } else {
-            // First launch or no IndexedDB record.
             const legacyData = readLegacyData();
 
             if (legacyData) {
@@ -313,7 +313,6 @@ async function loadData() {
             error
         );
 
-        // Fallback to the old localStorage storage.
         const legacyData = readLegacyData();
 
         if (legacyData) {
@@ -348,8 +347,6 @@ async function loadData() {
 // ==========================================
 
 async function persistAppData() {
-    // Create a snapshot so later edits do not change
-    // the data while an asynchronous save is running.
     const snapshot = JSON.parse(JSON.stringify(appData));
 
     try {
@@ -365,7 +362,6 @@ async function persistAppData() {
             error
         );
 
-        // Fallback: preserve data in localStorage.
         try {
             localStorage.setItem(
                 STORAGE_KEY,
@@ -406,7 +402,6 @@ function saveData() {
     }, 300);
 }
 
-// Save immediately when required.
 async function saveDataImmediately() {
     clearTimeout(saveTimer);
 
@@ -513,12 +508,27 @@ function renderLists() {
 // OPEN LIST
 // ==========================================
 
-function openList(id) {
-    activeListId = id;
-
-    const list = getActiveList();
+function openList(id, fromHistory = false) {
+    const list = appData.lists.find(item => item.id === id);
 
     if (!list) return;
+
+    // Add a browser history entry when opening a list.
+    if (!fromHistory) {
+        history.pushState(
+            {
+                ...(history.state || {}),
+                [PROARY_HISTORY_KEY]: {
+                    view: "list",
+                    listId: id
+                }
+            },
+            "",
+            location.href
+        );
+    }
+
+    activeListId = id;
 
     $("activeListName").textContent = list.name;
 
@@ -542,7 +552,21 @@ function openList(id) {
 // BACK TO LISTS
 // ==========================================
 
-function backToLists() {
+function backToLists(fromHistory = false) {
+
+    if (!fromHistory) {
+        history.replaceState(
+            {
+                ...(history.state || {}),
+                [PROARY_HISTORY_KEY]: {
+                    view: "home"
+                }
+            },
+            "",
+            location.href
+        );
+    }
+
     activeListId = null;
 
     workspace.classList.add("hidden");
@@ -901,18 +925,8 @@ function confirmAction(title, message, callback) {
 // PDF EXPORT - COLUMN GROUPS
 // ==========================================
 
-// First page: up to 4 columns.
-// Following pages: repeat the first column
-// and add up to 3 new columns.
-
-
-// ==========================================
-// PDF EXPORT - COLUMN GROUPS
-// ==========================================
-
-// First page: up to 4 columns.
-// Following pages: only new columns.
-// First column will NOT repeat.
+// Each page contains up to 4 new columns.
+// First column does not repeat on later pages.
 
 function createPdfColumnGroups(columns) {
     const groups = [];
@@ -936,7 +950,6 @@ function createPdfColumnGroups(columns) {
 
     return groups;
 }
-
 
 // ==========================================
 // CREATE PRINT TABLE
@@ -1222,7 +1235,6 @@ async function exportPDF() {
         return;
     }
 
-    // Save latest data before opening print dialog.
     const saved = await saveDataImmediately();
 
     if (!saved) {
@@ -1250,7 +1262,6 @@ async function exportPDF() {
 
         window.print();
 
-        // Fallback cleanup for browsers that do not fire afterprint.
         setTimeout(cleanup, 60000);
 
     } catch (error) {
@@ -1263,6 +1274,34 @@ async function exportPDF() {
         alert("Unable to prepare the PDF. Please try again.");
     }
 }
+
+// ==========================================
+// BROWSER BACK / FORWARD NAVIGATION
+// ==========================================
+
+function handleProaryBack() {
+    const navigation = history.state?.[PROARY_HISTORY_KEY];
+
+    if (navigation?.view === "list") {
+        history.back();
+    } else {
+        backToLists();
+    }
+}
+
+window.addEventListener("popstate", event => {
+    const navigation = event.state?.[PROARY_HISTORY_KEY];
+
+    if (
+        navigation?.view === "list" &&
+        appData.lists.some(list => list.id === navigation.listId)
+    ) {
+        openList(navigation.listId, true);
+
+    } else {
+        backToLists(true);
+    }
+});
 
 // ==========================================
 // EVENT LISTENERS
@@ -1310,7 +1349,7 @@ document.querySelectorAll("[data-close-modal]").forEach(button => {
 });
 
 // Workspace buttons
-$("backBtn").addEventListener("click", backToLists);
+$("backBtn").addEventListener("click", handleProaryBack);
 
 $("renameListBtn").addEventListener("click", openRenameModal);
 
@@ -1422,8 +1461,6 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => {
     clearTimeout(saveTimer);
 
-    // IndexedDB writes are asynchronous. Start a final save
-    // when the page is leaving.
     persistAppData();
 });
 
@@ -1431,4 +1468,35 @@ window.addEventListener("pagehide", () => {
 // START APPLICATION
 // ==========================================
 
-loadData();
+const currentHistoryState =
+    history.state && typeof history.state === "object"
+        ? history.state
+        : {};
+
+if (!currentHistoryState[PROARY_HISTORY_KEY]) {
+    history.replaceState(
+        {
+            ...currentHistoryState,
+            [PROARY_HISTORY_KEY]: {
+                view: "home"
+            }
+        },
+        "",
+        location.href
+    );
+}
+
+async function startProary() {
+    await loadData();
+
+    const navigation = history.state?.[PROARY_HISTORY_KEY];
+
+    if (
+        navigation?.view === "list" &&
+        appData.lists.some(list => list.id === navigation.listId)
+    ) {
+        openList(navigation.listId, true);
+    }
+}
+
+startProary();
