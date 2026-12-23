@@ -55,9 +55,6 @@ dist/
 build/
 temp/
 www/
-android-pdf.bundle.js
-website-pdf.bundle.js
-platform.bundle.js
 
 # ==============================
 # Capacitor / Android
