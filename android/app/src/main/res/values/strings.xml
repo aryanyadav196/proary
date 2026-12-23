@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Proary</string>
+    <string name="title_activity_main">Proary</string>
+    <string name="package_name">com.proary.app</string>
+    <string name="custom_url_scheme">com.proary.app</string>
+</resources>

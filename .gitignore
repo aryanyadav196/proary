@@ -1,29 +1,94 @@
+
+# ==============================
 # Windows system files
+# ==============================
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 
+# ==============================
 # macOS system files
+# ==============================
 .DS_Store
+.AppleDouble
+.LSOverride
 
+# ==============================
 # Editor temporary files
+# ==============================
 *.swp
 *.swo
 *.tmp
+*.bak
+*.orig
+.vscode/
+.idea/
+*.iml
 
-# Log files
+# ==============================
+# Logs
+# ==============================
 *.log
 npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
-# Environment and secret files
+# ==============================
+# Environment and secrets
+# ==============================
 .env
 .env.*
 !.env.example
+*.jks
+*.keystore
+key.properties
 
-# Dependencies (if added in future)
+# ==============================
+# Dependencies
+# ==============================
 node_modules/
 
-# Build and temporary folders
+# ==============================
+# Build output
+# ==============================
 dist/
 build/
 temp/
+www/
+android-pdf.bundle.js
+website-pdf.bundle.js
+platform.bundle.js
+
+# ==============================
+# Capacitor / Android
+# ==============================
+.gradle/
+**/.gradle/
+**/build/
+.kotlin/
+**/.kotlin/
+local.properties
+**/local.properties
+captures/
+*.apk
+*.aab
+*.class
+
+# ==============================
+# Android generated files
+# ==============================
+android/app/src/main/assets/
+android/app/src/main/res/xml/config.xml
+android/capacitor-cordova-android-plugins/
+
+# ==============================
+# Local debugging and test files
+# ==============================
+.tmp-*
+.edge-pdf-test*/
+
+# ==============================
+# Local backup folders
+# ==============================
+android-branding-backup-*/
+proary-cleanup-backup-*/

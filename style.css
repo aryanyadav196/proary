@@ -327,6 +327,14 @@ h1 {
     gap: 8px;
 }
 
+.pdf-action-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    vertical-align: -3px;
+    fill: currentColor;
+}
+
 .table-toolbar {
     margin-top: 26px;
     margin-bottom: 12px;
@@ -1702,4 +1710,112 @@ tbody tr:hover {
         background-attachment: scroll;
     }
 }
+}
+
+/* PDF action toolbar: keep the three related actions compact and consistent. */
+.toolbar-actions .pdf-toolbar-action {
+    min-width: 0;
+    min-height: 38px;
+    padding: 9px 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    border: 1px solid #dfe7f7;
+    border-radius: 9px;
+    background: #f7f9ff;
+    color: #2858d8;
+    box-shadow: none;
+}
+
+.toolbar-actions .pdf-toolbar-action:hover {
+    background: #edf2ff;
+    border-color: #cbd9f7;
+}
+
+.toolbar-actions .pdf-toolbar-action .pdf-action-icon {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    margin: 0;
+    vertical-align: 0;
+}
+
+@media (max-width: 700px) {
+    .toolbar-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .toolbar-actions .pdf-toolbar-action {
+        width: 100%;
+        padding-inline: 8px;
+    }
+
+    .toolbar-actions #addRowBtn {
+        grid-column: 1 / -1;
+    }
+}
+
+
+/* =========================================
+   PROARY - TABLE ACTION GROUPING
+   Column + Row together
+   PDF actions separate
+   ========================================= */
+
+@media screen {
+
+    /* Column and Add Row: same table-creation style */
+    .toolbar-actions #addColumnBtn,
+    .toolbar-actions #addRowBtn {
+        background: linear-gradient(135deg, #3475f4, #1748d5);
+        color: #ffffff;
+        border: 1px solid #2858e8;
+        border-radius: 9px;
+        box-shadow: 0 3px 9px rgba(40, 88, 232, 0.15);
+    }
+
+    .toolbar-actions #addColumnBtn:hover,
+    .toolbar-actions #addRowBtn:hover {
+        background: linear-gradient(135deg, #2867e9, #123fbe);
+        border-color: #1748cf;
+    }
+
+    /* PDF actions stay visually separate */
+    .toolbar-actions #exportPdfBtn,
+    .toolbar-actions #sharePdfBtn {
+        background: #f0f3fa;
+        color: #35415b;
+        border: 1px solid #e0e7f3;
+        box-shadow: none;
+    }
+
+    .toolbar-actions #exportPdfBtn:hover,
+    .toolbar-actions #sharePdfBtn:hover {
+        background: #e5eaf5;
+    }
+}
+
+/* Mobile: two clear groups, two buttons per row */
+@media (max-width: 700px) {
+
+    .toolbar-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .toolbar-actions button {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        flex: none;
+    }
+
+    .toolbar-actions #addRowBtn {
+        grid-column: auto;
+    }
 }

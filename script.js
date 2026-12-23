@@ -1216,6 +1216,192 @@ function cleanupPrintView() {
     document.getElementById("proaryPrintStyle")?.remove();
 }
 
+// This is the single content-preparation path for both Export PDF and Share PDF.
+// Delivery is intentionally handled by the caller after this preparation is
+// complete: export prints, while share/download consumes the generated blob.
+function preparePdfExport(list) {
+    const printRoot = buildPrintView(list);
+
+    return {
+        printRoot,
+        printStyle: document.getElementById("proaryPrintStyle")?.textContent || "",
+        filename: getPdfFilename(list)
+    };
+}
+
+function createPdfDocumentHtml(printRoot, printStyle) {
+    return `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Proary PDF</title>
+            <style>
+                ${printStyle}
+            </style>
+        </head>
+        <body>
+            ${printRoot.outerHTML}
+        </body>
+        </html>
+    `;
+}
+
+function getPdfFilename(list) {
+    const safeName = String(list.name || "list")
+        .replace(/[\\/:*?"<>|]+/g, "-")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 80) || "list";
+
+    return `Proary - ${safeName}.pdf`;
+}
+
+function downloadPdfBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function isShareCancellation(error) {
+    return error?.name === "AbortError" ||
+        error?.code === "CANCELED" ||
+        /cancel/i.test(String(error?.message || ""));
+}
+
+async function sharePdfBlob(blob, filename, list) {
+    if (window.proaryIsNative === true) {
+        if (typeof window.proarySharePdf !== "function") {
+            throw new Error("Android sharing module did not load.");
+        }
+
+        const shared = await window.proarySharePdf(filename, blob);
+
+        if (shared === false) {
+            downloadPdfBlob(blob, filename);
+        }
+
+        return;
+    }
+
+    const pdfFile = new File([blob], filename, { type: "application/pdf" });
+
+    if (typeof navigator.share !== "function" ||
+        typeof navigator.canShare !== "function") {
+        downloadPdfBlob(blob, filename);
+        return;
+    }
+
+    let canShareFile = false;
+
+    try {
+        canShareFile = navigator.canShare({ files: [pdfFile] });
+    } catch {
+        canShareFile = false;
+    }
+
+    if (!canShareFile) {
+        downloadPdfBlob(blob, filename);
+        return;
+    }
+
+    try {
+        await navigator.share({
+            title: `Proary - ${list.name}`,
+            files: [pdfFile]
+        });
+    } catch (error) {
+        if (isShareCancellation(error)) {
+            throw error;
+        }
+
+        if (error?.name === "NotSupportedError" ||
+            error?.name === "TypeError") {
+            downloadPdfBlob(blob, filename);
+            return;
+        }
+
+        throw error;
+    }
+}
+
+async function sharePDF() {
+    if (window.proaryPdfShareInProgress === true) {
+        return;
+    }
+
+    const list = getActiveList();
+
+    if (!list) {
+        alert("Please open a list before sharing it.");
+        return;
+    }
+
+    if (!list.columns.length) {
+        alert("There are no columns available to share.");
+        return;
+    }
+
+    const saved = await saveDataImmediately();
+
+    if (!saved) {
+        alert("Please resolve the storage problem before sharing.");
+        return;
+    }
+
+    const previousTitle = document.title;
+    window.proaryPdfShareInProgress = true;
+
+    try {
+        const { printRoot, printStyle, filename } = preparePdfExport(list);
+        if (window.proaryIsNative !== true) {
+    printRoot.style.display = "block";
+    printRoot.style.position = "relative";
+    printRoot.style.width = "1120px";
+}
+
+        document.title = `Proary - ${list.name}`;
+
+        let blob;
+
+if (window.proaryIsNative === true) {
+    if (typeof window.proaryGeneratePdfBlob !== "function") {
+        throw new Error("Android PDF generator did not load.");
+    }
+
+    blob = await window.proaryGeneratePdfBlob(printRoot, printStyle);
+
+} else {
+    await window.proaryWebsitePdfReady;
+
+    if (typeof window.proaryGenerateWebsitePdfBlob !== "function") {
+        throw new Error("Website PDF generator did not load.");
+    }
+
+    blob = await window.proaryGenerateWebsitePdfBlob(printRoot);
+}
+        await sharePdfBlob(blob, filename, list);
+    } catch (error) {
+        if (!isShareCancellation(error)) {
+            console.error("PDF share failed:", error);
+            alert("PDF Share Error: " + (error.message || "Unable to share the PDF."));
+        }
+    } finally {
+        cleanupPrintView();
+        document.title = previousTitle;
+        window.proaryPdfShareInProgress = false;
+    }
+}
+
 // ==========================================
 // PDF EXPORT
 // ==========================================
@@ -1225,13 +1411,11 @@ async function exportPDF() {
 
     if (!list) {
         alert("Please open a list before exporting it.");
-
         return;
     }
 
     if (!list.columns.length) {
         alert("There are no columns available to export.");
-
         return;
     }
 
@@ -1239,20 +1423,32 @@ async function exportPDF() {
 
     if (!saved) {
         alert("Please resolve the storage problem before exporting.");
-
         return;
     }
 
     const previousTitle = document.title;
 
     try {
-        buildPrintView(list);
+        const { printRoot, printStyle } = preparePdfExport(list);
 
         document.title = `Proary - ${list.name}`;
 
+        // Android app PDF export. The printer module is loaded before this file.
+        if (window.proaryIsNative === true) {
+            if (typeof window.proaryPrintAndroid !== "function") {
+                throw new Error("Android printing module did not load.");
+            }
+            const html = createPdfDocumentHtml(printRoot, printStyle);
+
+            await window.proaryPrintAndroid(`Proary - ${list.name}`, html);
+            cleanupPrintView();
+            document.title = previousTitle;
+            return;
+        }
+
+        // EXISTING WEBSITE PDF EXPORT
         const cleanup = () => {
             cleanupPrintView();
-
             document.title = previousTitle;
 
             window.removeEventListener("afterprint", cleanup);
@@ -1271,9 +1467,10 @@ async function exportPDF() {
 
         document.title = previousTitle;
 
-        alert("Unable to prepare the PDF. Please try again.");
+        alert("PDF Error: " + error.message);
     }
 }
+
 
 // ==========================================
 // BROWSER BACK / FORWARD NAVIGATION
@@ -1288,6 +1485,7 @@ function handleProaryBack() {
         backToLists();
     }
 }
+window.handleProaryBack = handleProaryBack;
 
 window.addEventListener("popstate", event => {
     const navigation = event.state?.[PROARY_HISTORY_KEY];
@@ -1444,6 +1642,12 @@ const exportPdfBtn = $("exportPdfBtn");
 
 if (exportPdfBtn) {
     exportPdfBtn.addEventListener("click", exportPDF);
+}
+
+const sharePdfBtn = $("sharePdfBtn");
+
+if (sharePdfBtn) {
+    sharePdfBtn.addEventListener("click", sharePDF);
 }
 
 // ==========================================

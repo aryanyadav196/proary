@@ -1,0 +1,12 @@
+{
+  "appId": "com.proary.app",
+  "appName": "Proary",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "LIGHT",
+      "hidden": false
+    }
+  }
+}

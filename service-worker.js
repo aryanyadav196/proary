@@ -1,11 +1,15 @@
 
-const CACHE_NAME = "proary-cache-v4";
+// Bump this whenever bundled application JavaScript changes. Static assets are
+// cache-first, so leaving the version unchanged can execute an old app bundle.
+const CACHE_NAME = "proary-cache-v11";
 
 const APP_FILES = [
     "./",
     "./index.html",
     "./style.css",
     "./script.js",
+    "./platform.bundle.js",
+    "./android-back.js",
     "./manifest.json",
     "./assets/proary-logo.png",
     "./assets/icon-192.png",
